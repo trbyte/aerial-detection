@@ -1,0 +1,5 @@
+flask
+ultralytics
+opencv-python
+# Install torch+torchvision with CUDA via setup_gpu.ps1 (Python 3.12 venv).
+# CPU-only Python 3.14: pip install torch torchvision

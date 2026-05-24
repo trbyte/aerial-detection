@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aerial Defense System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.25" opacity="0.35"/>
+            <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+            <circle cx="16" cy="16" r="3" fill="currentColor"/>
+            <path d="M16 2v6M16 24v6M2 16h6M24 16h6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-eyebrow">CSC 126 · Local inference</p>
+          <h1>Aerial Defense System</h1>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="class-legend" aria-label="Detection classes">
+          <span class="tag tag-soldier">Soldier</span>
+          <span class="tag tag-civilian">Civilian</span>
+          <span class="tag tag-drone">Drone</span>
+          <span class="tag tag-quad">Quadcopter</span>
+        </div>
+        <div class="status-badge" id="backendStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking backend…</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="steps" aria-hidden="true">
+      <div class="step active" data-step="1"><span>1</span> Upload</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><span>2</span> Detect</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3"><span>3</span> Review</div>
+    </div>
+
+    <main class="workspace">
+      <section class="card card-input" id="cardInput">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            </span>
+            <div>
+              <h2>Source media</h2>
+              <p>Image or video for YOLOv8 analysis</p>
+            </div>
+          </div>
+          <span class="file-badge" id="fileBadge" hidden>—</span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="media">
+          <input type="file" id="media" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.avi" hidden>
+          <div class="dropzone-body" id="dropzoneBody">
+            <div class="dropzone-ring">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"/></svg>
+            </div>
+            <p class="dropzone-title">Drop media here</p>
+            <p class="dropzone-sub">or click to browse · PNG, JPG, MP4, MOV</p>
+          </div>
+        </label>
+
+        <div class="preview-block" id="inputPreviewWrap" hidden>
+          <div class="preview-frame" id="inputPreviewBox"></div>
+          <div class="preview-meta">
+            <p class="preview-name" id="fileName">—</p>
+            <p class="preview-details" id="fileMeta">—</p>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn btn-primary" id="detectBtn">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+            <span class="btn-label">Run detection</span>
+            <span class="spinner" id="btnSpinner" hidden></span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="clearBtn" hidden>Clear</button>
+        </div>
+        <p class="status-bar" id="status" role="status"></p>
+      </section>
+
+      <section class="card card-output" id="cardOutput">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="card-icon card-icon-output">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 13l3-3 2 2 3-4 4 5"/></svg>
+            </span>
+            <div>
+              <h2>Detection output</h2>
+              <p>Annotated bounding boxes from your model</p>
+            </div>
+          </div>
+          <a class="btn btn-secondary btn-sm" id="downloadBtn" download hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+            Download
+          </a>
+        </div>
+
+        <div class="output-viewport" id="outputViewport">
+          <div class="empty-state" id="resultEmpty">
+            <div class="empty-radar">
+              <span></span><span></span><span></span>
+            </div>
+            <p class="empty-title">Awaiting analysis</p>
+            <p class="empty-desc">Your processed image or video will appear here with detection overlays.</p>
+          </div>
+
+          <div class="result-stage" id="resultContent" hidden>
+            <img id="resultImage" alt="Detection result" hidden>
+            <video id="resultVideo" controls playsinline preload="metadata" hidden></video>
+          </div>
+
+          <div class="scan-overlay" id="scanOverlay" hidden>
+            <div class="scan-line"></div>
+            <p>Analyzing with YOLOv8…</p>
+          </div>
+        </div>
+
+        <p class="result-timestamp" id="resultTimestamp" hidden></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>YOLOv8 · Flask · Electron</span>
+      <span class="footer-dot">·</span>
+      <span class="mono">127.0.0.1:5000</span>
+    </footer>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

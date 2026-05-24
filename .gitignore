@@ -1,0 +1,26 @@
+Set-Content -Path .gitignore -Value @"
+# Block weights everywhere
+*.pt
+*.pth
+
+# Block virtual environments
+venv/
+**/venv/
+.venv/
+
+# Block Node dependencies (Electron)
+node_modules/
+**/node_modules/
+
+# Block datasets and media everywhere
+**dataset/
+**/dataset/
+dataset/
+backend/dataset/
+test_images/
+test_videos/
+
+# System clutter
+.DS_Store
+Thumbs.db
+"@
